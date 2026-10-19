@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Dépendances
+node_modules/
+
+# Build (main.js est généré par esbuild, il se joint aux releases GitHub)
+main.js
+*.js.map
+
+# Logs
+npm-debug.log*
+
+# Données locales Obsidian
+data.json

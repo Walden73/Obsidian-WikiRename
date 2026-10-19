@@ -1,0 +1,10 @@
+{
+  "id": "wiki-rename",
+  "name": "WikiRename",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "Renommer les wikilinks avec options de formatage",
+  "author": "FluXart Studio",
+  "authorUrl": "www.fluxart.fr",
+  "isDesktopOnly": false
+}
