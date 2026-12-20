@@ -3,8 +3,8 @@
   "name": "WikiRename",
   "version": "1.0.0",
   "minAppVersion": "1.0.0",
-  "description": "Renommer les wikilinks avec options de formatage",
-  "author": "FluXart Studio",
-  "authorUrl": "www.fluxart.fr",
+  "description": "Renommer les wikilinks et liens Markdown avec options de formatage",
+  "author": "Walden73",
+  "authorUrl": "https://github.com/Walden73",
   "isDesktopOnly": false
 }

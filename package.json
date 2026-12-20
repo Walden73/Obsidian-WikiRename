@@ -1,18 +1,16 @@
 {
-	"name": "obsidian-sample-plugin",
+	"name": "obsidian-wiki-rename",
 	"version": "1.0.0",
-	"description": "This is a sample plugin for Obsidian (https://obsidian.md)",
+	"description": "Renommer les wikilinks et liens Markdown dans Obsidian avec options de formatage",
 	"main": "main.js",
 	"type": "module",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-		"version": "node version-bump.mjs && git add manifest.json versions.json",
-		"lint": "eslint .",
 		"test": "node --test tests/linkUtils.test.mjs"
 	},
-	"keywords": [],
-	"license": "0-BSD",
+	"keywords": ["obsidian", "plugin", "wikilink", "markdown", "rename"],
+	"license": "MIT",
 	"devDependencies": {
 		"@eslint/js": "^9.39.4",
 		"@types/node": "^22.15.17",
