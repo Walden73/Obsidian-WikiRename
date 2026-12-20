@@ -1,4 +1,11 @@
 import { Plugin, Menu, Editor, MarkdownView, MarkdownFileInfo, App, Modal, Setting } from 'obsidian';
+import {
+  FoundLink,
+  findLinkAtPosition,
+  formatRemoveFirstCapital,
+  getDisplayNameForRename,
+  formatFreeRename
+} from './linkUtils';
 
 interface WikiRenameSettings {
   removeFirstCapital: boolean;
@@ -7,15 +14,6 @@ interface WikiRenameSettings {
 const DEFAULT_SETTINGS: WikiRenameSettings = {
   removeFirstCapital: true
 };
-
-// Lien trouvé sous le curseur : wikilink [[cible|alias]] ou lien Markdown [texte](adresse)
-interface FoundLink {
-  kind: 'wiki' | 'markdown';
-  start: number;
-  end: number;
-  linkContent: string; // wiki : contenu entre [[ ]] ; markdown : texte entre [ ]
-  url: string; // markdown uniquement : contenu entre ( )
-}
 
 export default class WikiRenamePlugin extends Plugin {
   settings!: WikiRenameSettings;
@@ -92,20 +90,7 @@ export default class WikiRenamePlugin extends Plugin {
     link = link ?? this.getCurrentLink(editor);
     if (!link) return;
 
-    let newContent: string;
-
-    if (link.kind === 'markdown') {
-      const text = link.linkContent;
-      const lowercased = text.charAt(0).toLowerCase() + text.slice(1);
-      newContent = `[${lowercased}](${link.url})`;
-    } else {
-      const parts = link.linkContent.split('|');
-      const linkTarget = parts[0] ? parts[0].trim() : '';
-
-      const lowercased = linkTarget.charAt(0).toLowerCase() + linkTarget.slice(1);
-
-      newContent = `[[${lowercased}|${lowercased}]]`;
-    }
+    const newContent = formatRemoveFirstCapital(link);
 
     editor.replaceRange(
       newContent,
@@ -118,24 +103,11 @@ export default class WikiRenamePlugin extends Plugin {
     link = link ?? this.getCurrentLink(editor);
     if (!link) return;
 
-    let newContent: string;
+    const currentName = getDisplayNameForRename(link);
+    const newName = await this.promptForNewName(currentName);
+    if (!newName) return;
 
-    if (link.kind === 'markdown') {
-      const newName = await this.promptForNewName(link.linkContent);
-      if (!newName) return;
-
-      newContent = `[${newName}](${link.url})`;
-    } else {
-      const parts = link.linkContent.split('|');
-      const currentName = parts.length > 1 && parts[1] ? parts[1].trim() : (parts[0] ? parts[0].trim() : '');
-
-      const newName = await this.promptForNewName(currentName);
-      if (!newName) return;
-
-      const fileName = parts[0] ? parts[0].trim().split('/').pop()?.replace(/\.md$/, '') || parts[0].trim() : '';
-
-      newContent = `[[${fileName}|${newName}]]`;
-    }
+    const newContent = formatFreeRename(link, newName);
 
     editor.replaceRange(
       newContent,
@@ -147,30 +119,7 @@ export default class WikiRenamePlugin extends Plugin {
   getCurrentLink(editor: Editor): FoundLink | null {
     const cursor = editor.getCursor();
     const line = editor.getLine(cursor.line);
-
-    const wikiLinkRegex = /\[\[(.+?)\]\]/g;
-    let match;
-    while ((match = wikiLinkRegex.exec(line)) !== null) {
-      const start = match.index;
-      const end = start + match[0].length;
-
-      if (cursor.ch >= start && cursor.ch <= end) {
-        return { kind: 'wiki', start, end, linkContent: match[1] || '', url: '' };
-      }
-    }
-
-    // Le « ! » éventuel d'une image reste hors de la zone remplacée
-    const markdownLinkRegex = /\[([^\[\]]*)\]\(([^()]*)\)/g;
-    while ((match = markdownLinkRegex.exec(line)) !== null) {
-      const start = match.index;
-      const end = start + match[0].length;
-
-      if (cursor.ch >= start && cursor.ch <= end) {
-        return { kind: 'markdown', start, end, linkContent: match[1] || '', url: match[2] || '' };
-      }
-    }
-
-    return null;
+    return findLinkAtPosition(line, cursor.ch);
   }
 
   promptForNewName(currentName: string): Promise<string | null> {
