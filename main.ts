@@ -1,4 +1,4 @@
-import { Plugin, Menu, Editor, MarkdownView, MarkdownFileInfo, App, Modal, Setting } from 'obsidian';
+import { Plugin, Menu, MenuItem, Editor, App, Modal, Setting } from 'obsidian';
 import {
   FoundLink,
   findLinkAtPosition,
@@ -7,22 +7,14 @@ import {
   formatFreeRename
 } from './linkUtils';
 
-interface WikiRenameSettings {
-  removeFirstCapital: boolean;
+interface MenuItemWithSubmenu extends MenuItem {
+  setSubmenu(): Menu;
 }
 
-const DEFAULT_SETTINGS: WikiRenameSettings = {
-  removeFirstCapital: true
-};
-
 export default class WikiRenamePlugin extends Plugin {
-  settings!: WikiRenameSettings;
-
   async onload() {
-    await this.loadSettings();
-
     this.registerEvent(
-      this.app.workspace.on('editor-menu', (menu, editor, view) => {
+      this.app.workspace.on('editor-menu', (menu, editor) => {
         this.addWikiRenameMenu(menu, editor);
       })
     );
@@ -30,7 +22,7 @@ export default class WikiRenamePlugin extends Plugin {
     this.addCommand({
       id: 'remove-first-capital',
       name: 'Ôter la majuscule du premier mot dans le wikilink',
-      editorCallback: (editor: Editor, ctx: MarkdownView | MarkdownFileInfo) => {
+      editorCallback: (editor: Editor) => {
         this.removeFirstCapital(editor);
       },
       hotkeys: [
@@ -44,7 +36,7 @@ export default class WikiRenamePlugin extends Plugin {
     this.addCommand({
       id: 'free-rename',
       name: 'Renommage libre du wikilink',
-      editorCallback: (editor: Editor, ctx: MarkdownView | MarkdownFileInfo) => {
+      editorCallback: (editor: Editor) => {
         this.freeRename(editor);
       },
       hotkeys: [
@@ -60,15 +52,15 @@ export default class WikiRenamePlugin extends Plugin {
     const link = this.getCurrentLink(editor);
     if (!link) return;
 
-    menu.addItem((item: any) => {
+    menu.addItem((item: MenuItem) => {
       item
         .setTitle('WikiRename')
         .setIcon('edit');
 
       // setSubmenu() retourne un Menu sur lequel on enchaîne les addItem
-      const subMenu = item.setSubmenu();
+      const subMenu = (item as MenuItemWithSubmenu).setSubmenu();
 
-      subMenu.addItem((subItem: any) => {
+      subMenu.addItem((subItem: MenuItem) => {
         subItem
           .setTitle('Ôter la majuscule du premier mot')
           .onClick(() => {
@@ -76,7 +68,7 @@ export default class WikiRenamePlugin extends Plugin {
           });
       });
 
-      subMenu.addItem((subItem: any) => {
+      subMenu.addItem((subItem: MenuItem) => {
         subItem
           .setTitle('Renommage libre')
           .onClick(() => {
@@ -130,14 +122,6 @@ export default class WikiRenamePlugin extends Plugin {
       modal.open();
     });
   }
-
-  async loadSettings() {
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
-  }
-
-  async saveSettings() {
-    await this.saveData(this.settings);
-  }
 }
 
 class RenameModal extends Modal {
@@ -153,6 +137,7 @@ class RenameModal extends Modal {
 
   onOpen() {
     const { contentEl } = this;
+    this.modalEl.addClass('wiki-rename-modal');
 
     contentEl.createEl('h2', { text: 'Renommage libre du wikilink' });
 
@@ -182,7 +167,7 @@ class RenameModal extends Modal {
         })
       );
 
-    input.addEventListener('keypress', (e) => {
+    input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         this.result = input.value;
         this.close();
