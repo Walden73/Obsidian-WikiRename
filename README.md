@@ -1,8 +1,12 @@
+<img src="https://raw.githubusercontent.com/Walden73/Obsidian-WikiRename/HEAD/.github/readme/icon.png" width="112" alt="WikiRename">
+
 # WikiRename (plugin Obsidian)
 
 Plugin gratuit et open source pour **Obsidian** permettant de renommer rapidement les wikilinks (`[[cible|alias]]`) et les liens Markdown (`[texte](adresse)`) directement depuis l'éditeur.
 
 Compatible ordinateur et mobile.
+
+![WikiRename – démo](https://raw.githubusercontent.com/Walden73/Obsidian-WikiRename/HEAD/.github/readme/demo.gif)
 
 ## Fonctionnalités
 
